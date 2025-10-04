@@ -1,0 +1,67 @@
+plugins {
+    alias(libs.plugins.android.library)
+    id 'maven-publish'
+}
+
+android {
+    namespace 'dev.luidne.mylibrarypublish'
+    compileSdk 35
+
+    defaultConfig {
+        minSdk 24
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        consumerProguardFiles "consumer-rules.pro"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+
+    implementation libs.appcompat
+    implementation libs.material
+    testImplementation libs.junit
+    androidTestImplementation libs.ext.junit
+    androidTestImplementation libs.espresso.core
+}
+
+afterEvaluate {
+    publishing {
+        publications {
+            // Nome da sua publicação, pode ser qualquer um (ex: "release")
+            release(MavenPublication) {
+                // Publica o componente "release" da sua biblioteca Android
+                from components.release
+
+                // --- INFORMAÇÕES DO PACOTE (MUITO IMPORTANTE) ---
+                // Substitua com seus próprios valores
+                groupId = 'dev.luidne' // Geralmente o seu domínio invertido ou nome de usuário
+                artifactId = 'mylibrary-publish' // O nome da sua biblioteca
+                version = '1.0.0' // A versão da sua biblioteca
+            }
+        }
+        repositories {
+            maven {
+                name = "GitHubPackages"
+                // O URL para o repositório de pacotes do seu projeto no GitHub
+                // Substitua "SEU-USUARIO" e "SEU-REPOSITORIO"
+                url = uri("https://maven.pkg.github.com/luidne/mylibrary-publish")
+                credentials {
+                    // O Gradle usará variáveis de ambiente para as credenciais
+                    username = System.getenv("GITHUB_USER")
+                    password = System.getenv("GITHUB_TOKEN")
+                }
+            }
+        }
+    }
+}
